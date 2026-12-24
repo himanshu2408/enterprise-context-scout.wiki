@@ -115,7 +115,19 @@ uv run context-scout benchmark-domain \
 
 ---
 
-## 3. Empirical `v1.1.1` Metal GPU M7 Benchmark Reference
+## 2.5 Fast V3 Whole-Document Ingestion (`ingest-docs`)
+
+For document-only folders (`.md`, `.pdf`, `.html`, `.txt`, ...), load directly into PostgreSQL 17 `doc_documents_v3` (`30/30` `FORCE RLS`) without authoring YAML manifests or requiring a Hugging Face token:
+
+```bash
+uv run context-scout ingest-docs ./examples/sample_corpora/data_engineering --domain my_docs_v3
+# Optional SQL-scoped bm25s index (requires --extra retrieval-v3):
+uv run context-scout ingest-docs /path/to/docs --domain my_docs_v3 --build-bm25s
+```
+
+---
+
+## 3. Empirical `v1.1.1` Metal GPU M7 Benchmark Reference *(Historical Snapshot)*
 
 Measured on `Apple M5 Pro` (`48 GB` unified memory, `mlx-community/gemma-4-26b-a4b-it-4bit`, `N = 12` held-out samples, [`reports/m7_qlora_benchmark_report.md`](https://github.com/himanshu2408/enterprise-context-scout/blob/main/reports/m7_qlora_benchmark_report.md)):
 

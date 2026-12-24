@@ -1,6 +1,6 @@
 # Local Models & Governed BYO Open-Weights Runtime Guide
 
-Enterprise Context Scout preserves **Gemma 4** (`google/gemma-4-26B-A4B-it`, `mlx-community/gemma-4-26b-a4b-it-4bit`, `google/embeddinggemma-2`, `google/shieldgemma-2-2b-it`) as `$0` defaults while supporting any enterprise's approved open-weights models (`Qwen3`/`Qwen3-Coder`, `Mistral`/`Devstral`, `DeepSeek-V3`/`R1`, `Llama 4`, `Phi-4`, `Nemotron-H`, `IBM Granite-3.3`, `BAAI/bge-m3`) via **`mlx-lm`**, **`vLLM`**, or **`SGLang`**.
+Enterprise Context Scout uses zero-key **`Qwen/Qwen3-Embedding-0.6B`** (`768d` MRL, Apache-2.0) paired with `SCOUT_EMBEDDING_DIMENSIONS=768` as its default embedder and preserves **Gemma 4** (`google/gemma-4-26B-A4B-it`, `mlx-community/gemma-4-26b-a4b-it-4bit`, optional `google/embeddinggemma-2`, `google/shieldgemma-2-2b-it`) as `$0` defaults while supporting any enterprise's approved open-weights models (`Qwen3`/`Qwen3-Coder`, `Mistral`/`Devstral`, `DeepSeek-V3`/`R1`, `Llama 4`, `Phi-4`, `Nemotron-H`, `IBM Granite-3.3`, `BAAI/bge-m3`) via **`mlx-lm`**, **`vLLM`**, or **`SGLang`**.
 
 By default, **`SCOUT_ALLOW_EXTERNAL_CLOUD_EGRESS=false`**: zero code or document chunks leave your host or private VPC.
 
@@ -106,7 +106,7 @@ Every model ID is validated at startup and request time by `ModelGovernancePolic
 
 ### Pre-Approved BYO Open-Weights Families (`config/model_registry.yaml`)
 - **Chat & Code:** `google/gemma-4-*`, `mlx-community/gemma-4-*`, `Qwen/Qwen3-*`, `Qwen/Qwen3-Coder-*`, `mistralai/Devstral-*`, `mistralai/Mistral-*`, `deepseek-ai/DeepSeek-V3*`, `deepseek-ai/DeepSeek-R1*`, `meta-llama/Llama-4-*`, `microsoft/Phi-4*`, `nvidia/Nemotron-H-*`, `ibm-granite/granite-3.3-*`
-- **Embeddings:** `google/embeddinggemma-2` (`768d`), `BAAI/bge-m3` (`1024d`), `Qwen/Qwen3-Embedding-*`
+- **Embeddings:** `Qwen/Qwen3-Embedding-0.6B` (`768d` MRL, zero-key default with `SCOUT_EMBEDDING_DIMENSIONS=768`), optional `google/embeddinggemma-2` (`768d`, `HF_TOKEN`), `BAAI/bge-m3` (`1024d`), `Qwen/Qwen3-Embedding-*`
 - **Rerankers:** `BAAI/bge-reranker-v2-m3`, `Qwen/Qwen3-Reranker-*`
 - **Guardrails:** `google/shieldgemma-2-2b-it`, `meta-llama/Llama-Prompt-Guard-2-*`, `Qwen/Qwen3Guard-*`, `ibm-granite/granite-guardian-*`
 

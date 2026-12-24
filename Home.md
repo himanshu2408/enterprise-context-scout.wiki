@@ -1,4 +1,4 @@
-# Enterprise Context Scout Wiki (`v1.1.1`)
+# Enterprise Context Scout Wiki (`v1.2.0`)
 
 Welcome to the operational handbook for **Enterprise Context Scout** — a 100% self-hosted, cloud- and model-agnostic **Enterprise Context Control Plane** for private VPCs and air-gapped Kubernetes clusters.
 
@@ -31,8 +31,8 @@ This Wiki contains step-by-step setup, model runtime, custom-domain training, ID
 
 ## Repository Reference Docs (`main`)
 
-- **[`ARCHITECTURE_BLUEPRINT.md`](https://github.com/himanshu2408/enterprise-context-scout/blob/main/ARCHITECTURE_BLUEPRINT.md)** — Full `v1.1.1` architecture, 23-table PostgreSQL 17 `FORCE RLS` schema (`0001`–`0024`), 5-pillar retrieval, and 3-graph ADK orchestration.
+- **[`ARCHITECTURE_BLUEPRINT.md`](https://github.com/himanshu2408/enterprise-context-scout/blob/main/ARCHITECTURE_BLUEPRINT.md)** — Full `v1.2.0` architecture, 30-table PostgreSQL 17 `FORCE RLS` schema (`0001`–`0037`), 5-pillar + V3 whole-doc hybrid retrieval, and 3-graph ADK orchestration.
 - **[`docs/SECURITY_AND_GOVERNANCE.md`](https://github.com/himanshu2408/enterprise-context-scout/blob/main/docs/SECURITY_AND_GOVERNANCE.md)** — Zero-trust IAP/OIDC/SCIM 2.0, `OWASP ASI01`–`ASI10`, WORM audit chain, EU BetrVG §87, and `<60s` purge.
-- **[`reports/v1_ga_release_scorecard.md`](https://github.com/himanshu2408/enterprise-context-scout/blob/main/reports/v1_ga_release_scorecard.md)** — Authoritative `v1.1.1` `L1`–`L12` qualification scorecard with 95% Wilson CIs.
+- **[`reports/v1_ga_release_scorecard.md`](https://github.com/himanshu2408/enterprise-context-scout/blob/main/reports/v1_ga_release_scorecard.md)** — Authoritative `L1`–`L12` qualification scorecard (`v1.1.1` frozen snapshot + `v1.2.0` V3 notes) with 95% Wilson CIs.
 - **[`reports/baselines/LATEST_BASELINE_COMPARISON.md`](https://github.com/himanshu2408/enterprise-context-scout/blob/main/reports/baselines/LATEST_BASELINE_COMPARISON.md)** — 10-dimension longitudinal baseline & SLA gate ledger.
 - **[`TEST_INFRA.md`](https://github.com/himanshu2408/enterprise-context-scout/blob/main/TEST_INFRA.md)** — Zero-skip test architecture and statistical evaluation methodology.

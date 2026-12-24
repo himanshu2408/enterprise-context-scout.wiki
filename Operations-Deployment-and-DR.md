@@ -11,7 +11,7 @@ The enterprise Compose file launches the hardened production topology:
 - **`redis`** (`redis:7.4-alpine`, non-root `65532:65532`, read-only rootfs, password-protected)
 - **`zoekt`** (`sourcegraph/zoekt-webserver`, non-root `65532:65532`, read-only rootfs)
 - **`vllm`** (`vllm/vllm-openai:v0.34.0`, offline HF cache mount, `--enable-lora --max-lora-rank 32 --structured-outputs-config.backend xgrammar --enable-prefix-caching`)
-- **`db-migrate`** (one-shot Alembic upgrade `0001`–`0024` via `--from-postgres-env`; runtime pods **never** receive `SCOUT_DB_ADMIN_URL`)
+- **`db-migrate`** (one-shot Alembic upgrade `0001`–`0037` via `--from-postgres-env`; runtime pods **never** receive `SCOUT_DB_ADMIN_URL`)
 - **`api`**, **`worker`**, **`adapter-sidecar`**, and **`webui`** (all non-root `uid=65532`, `< 2.0 GiB` slim images)
 - Optional **`minio`** (`--profile minio`) for local `s3://` object storage.
 
@@ -65,14 +65,14 @@ uv run context-scout worker --poll-interval 1.0 --max-idle-backoff 5.0
 uv run context-scout worker --once
 ```
 
-### Database Schema Migrations (`Squawk`-Safe Alembic `0001`–`0024`)
+### Database Schema Migrations (`Squawk`-Safe Alembic `0001`–`0037`)
 ```bash
 uv run context-scout db upgrade --revision head
 # Rollback one revision:
 uv run context-scout db downgrade --revision -1
 # Lint all forward revisions against PostgreSQL 17 lock safety:
 uv run python -m context_scout.db.migrations_runner --lint-squawk
-# Audit 23/23 FORCE RLS & NOBYPASSRLS directly against pg_class/pg_roles:
+# Audit 30/30 FORCE RLS & NOBYPASSRLS directly against pg_class/pg_roles:
 uv run python .agents/skills/rls-pgtap-audit/scripts/check_rls_catalog.py
 ```
 

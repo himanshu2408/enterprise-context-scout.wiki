@@ -2,17 +2,18 @@
 
 ---
 
-## 1. `401 Unauthorized` / `403 Forbidden` Downloading `google/embeddinggemma-2` or `google/gemma-4-*`
+## 1. `401 Unauthorized` / `403 Forbidden` Downloading Optional `google/embeddinggemma-2` or `google/gemma-4-*`
 
-**Cause:** Google's Gemma 4 and EmbeddingGemma-2 repositories on Hugging Face require accepting the Gemma license terms and authenticating your client.
+**Cause:** Google's optional Gemma 4 and EmbeddingGemma-2 repositories on Hugging Face require accepting the Gemma license terms and authenticating your client. The default embedder (`Qwen/Qwen3-Embedding-0.6B`, `768d` MRL) is ungated and requires **no Hugging Face token**.
 
 **Fix (Choose One):**
-- **Use default Gemma models:** Accept the model license on Hugging Face, then run `uv run hf auth login` (or export `HF_TOKEN=hf_...` in your shell—never commit tokens into `.env` or Git).
-- **Use an ungated open-weights embedder (zero HF token needed):** Set in `.env`:
+- **Use the zero-key default embedder:** Set both variables in `.env` (already default in `.env.example`):
   ```dotenv
-  SCOUT_EMBEDDING_MODEL_ID=BAAI/bge-m3
-  SCOUT_EMBEDDING_DIMENSIONS=1024
+  SCOUT_EMBEDDING_MODEL_ID=Qwen/Qwen3-Embedding-0.6B
+  SCOUT_EMBEDDING_DIMENSIONS=768
   ```
+- **Use optional Gemma models:** Accept the model license on Hugging Face, then run `uv run hf auth login` (or export `HF_TOKEN=hf_...` in your shell—never commit tokens into `.env` or Git).
+- **Use alternative `BAAI/bge-m3` (`1024d`):** Set `SCOUT_EMBEDDING_MODEL_ID=BAAI/bge-m3` and `SCOUT_EMBEDDING_DIMENSIONS=1024`.
 - **Air-gapped cluster:** Pre-stage weights into `HF_HOME` and export `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1`.
 
 ---
@@ -90,4 +91,4 @@ SCOUT_GCP_LOCATION=europe-west3
 
 ## 8. FAQ: Why Does `L11b` Show Upstream Distroless OS CVEs?
 
-All 4 `v1.1.1` production images (`api` `1896.41 MiB`, `worker` `1871.67 MiB`, `sidecar` `349.18 MiB`, `webui` `96.55 MiB`, all `uid=65532`) have **`0` Python application CVEs**, **`0` Alpine `webui` CVEs**, **`0` open Dependabot alerts**, and **`0` Gitleaks findings**. The `L11b` row transparently documents immutable upstream Debian 12.13 OS-layer CVEs inside `gcr.io/distroless/python3-debian12:nonroot`, which are formally risk-accepted for `v1.1.1` with zero-CVE base migration tracked for `v1.2.0` (see Section 9 of [`reports/v1_ga_release_scorecard.md`](https://github.com/himanshu2408/enterprise-context-scout/blob/main/reports/v1_ga_release_scorecard.md)).
+All 4 frozen `v1.1.1` production images (`api` `1896.41 MiB`, `worker` `1871.67 MiB`, `sidecar` `349.18 MiB`, `webui` `96.55 MiB`, all `uid=65532`) shipped with **`0` Python application CVEs**, **`0` Alpine `webui` CVEs**, **`0` open Dependabot alerts**, and **`0` Gitleaks findings**. The `L11b` row transparently documents immutable upstream Debian 12.13 OS-layer CVEs inside `gcr.io/distroless/python3-debian12:nonroot`, which remain disclosed in Section 9 of [`reports/v1_ga_release_scorecard.md`](https://github.com/himanshu2408/enterprise-context-scout/blob/main/reports/v1_ga_release_scorecard.md) (current release is `v1.2.0`).

@@ -8,7 +8,7 @@ Enterprise Context Scout is a multi-component enterprise control plane (PostgreS
 
 | Track | What You Get Running | Minimum Hardware | Model Downloads & Auth | Realistic First-Run Time |
 | :--- | :--- | :--- | :--- | :--- |
-| **Track 1: Retrieval & Control Plane Sandbox** *(Start here)* | PostgreSQL 17 `FORCE RLS`, `seed-demo` (4 domains + CoW MR overlay), FastAPI `:8080`, Stateless HTTP MCP, Air-Gapped React Workbench `:5173`, full retrieval & deterministic verification | Any macOS / Linux laptop (`8 GB+ RAM`), Docker, Python `3.11–3.13`, Node `20+` | Embedding model only (`google/embeddinggemma-2` ~1.2 GB with `HF_TOKEN`, **or** ungated `BAAI/bge-m3` ~2.2 GB with zero token) | **`~10–15 min`** (incl. `uv sync` + first embedder download + `seed-demo`) |
+| **Track 1: Retrieval & Control Plane Sandbox** *(Start here)* | PostgreSQL 17 `30/30` `FORCE RLS`, `seed-demo` (4 domains + CoW MR overlay), `ingest-docs` (V3 whole-doc), FastAPI `:8080`, Stateless HTTP MCP, Air-Gapped React Workbench `:5173`, full retrieval & deterministic verification | Any macOS / Linux laptop (`8 GB+ RAM`), Docker, Python `3.11–3.13`, Node `20+` | Embedding model only: zero-key **`Qwen/Qwen3-Embedding-0.6B`** (`768d` MRL, Apache-2.0, **no HF token required**), optional `google/embeddinggemma-2` (`HF_TOKEN`), or `BAAI/bge-m3` (`1024d`) | **`~10–15 min`** (incl. `uv sync` + first embedder download + `seed-demo`) |
 | **Track 2A: Live Apple Silicon LLM (`mlx-lm`)** | Track 1 + in-process Metal GPU `Gemma 4` generation (`ProcessMLXModelCache` singleton) | Apple Silicon Mac: **32–48 GB** unified RAM for `26B-A4B-4bit` (`~14 GB` active+cache); **16 GB** for `E4B-4bit` | `~14–15 GB` (`26B-A4B-4bit`) or `~4–5 GB` (`E4B-4bit`) from Hugging Face | **`~20–40 min`** (bandwidth-bound) |
 | **Track 2B: Live Linux GPU LLM (`vLLM` / `SGLang`)** | Track 1 + self-hosted `Gemma 4` or BYO `Qwen3`/`Devstral`/`Llama 4`/`DeepSeek`/`Phi-4`/`Granite` + multi-LoRA serving | Linux x86_64 + NVIDIA GPU (`24 GB+ VRAM`, CUDA `12.8`) | Depends on chosen open-weights model (`15–60 GB`) | **`~25–60 min`** |
 | **Track 3: Custom Repo/Docs + `rsLoRA` Training** | Onboard your own Git repos/docs, distill verified trajectories, train & audit domain `rsLoRA` adapters | Apple Silicon `32–48 GB` (`--mlx-native`) **or** NVIDIA CUDA GPU (`--extra gpu-train --extra cu128`) **or** GCP Vertex AI | Base weights + distilled JSONL | **`30–90 min`** |
@@ -31,7 +31,7 @@ cd enterprise-context-scout
 
 | Environment | Install Command | What It Installs |
 | :--- | :--- | :--- |
-| **macOS Apple Silicon (Recommended Dev)** | `uv sync --extra dev` | `api`, `worker`, `local-mlx` (`mlx`, `mlx-lm`), `pytest`, `ruff`, `mypy`, `squawk-cli`, `schemathesis`, `testcontainers` |
+| **macOS Apple Silicon (Recommended Dev)** | `uv sync --extra dev --extra retrieval-v3` | `api`, `worker`, `local-mlx` (`mlx`, `mlx-lm`), optional SQL-scoped `bm25s`, `pytest`, `ruff`, `mypy`, `squawk-cli`, `schemathesis`, `testcontainers` |
 | **Linux x86_64 / arm64 (CPU-only / CI)** | `uv sync --extra api --extra worker --extra cpu` | Lean CPU-only PyTorch wheels (`pytorch-cpu` index) + API, worker, Tree-sitter, ADK, MCP |
 | **Linux x86_64 NVIDIA CUDA 12.8 (GPU Training)** | `uv sync --extra api --extra worker --extra cu128 --extra gpu-train` | CUDA PyTorch + `transformers`, `peft`, `trl`, `datasets`, `accelerate`, `bitsandbytes` |
 | **Minimal Sidecar Only (`AdapterSyncSidecar`)** | `uv sync --extra sidecar` | `httpx`, `boto3`, `cryptography`, `safetensors`, `jinja2` (no PyTorch or Tree-sitter) |
@@ -52,9 +52,17 @@ uv run context-scout hardware
 
 ## 3. Model Access & Embeddings Setup (Read This Before Running `seed-demo`!)
 
-`context-scout seed-demo` generates **real dense semantic embeddings** (never zero vectors or PRNG hashes in production/dev flows). On a fresh clone, you have two choices:
+`context-scout seed-demo` and `context-scout ingest-docs` generate **real dense semantic embeddings** (never zero vectors or PRNG hashes in production/dev flows).
 
-### Option A: Default `google/embeddinggemma-2` (768d Matryoshka) — Requires Hugging Face Auth
+### Option A: Zero-Key Default `Qwen/Qwen3-Embedding-0.6B` (`768d` MRL, Apache-2.0)
+`.env.example` sets both variables so `vector(768)` columns and `idx_doc_chunks_halfvec_768` match losslessly with **zero Hugging Face login required**:
+
+```dotenv
+SCOUT_EMBEDDING_MODEL_ID=Qwen/Qwen3-Embedding-0.6B
+SCOUT_EMBEDDING_DIMENSIONS=768
+```
+
+### Option B: Optional `google/embeddinggemma-2` (`768d` Matryoshka) — Requires Hugging Face Auth
 `google/embeddinggemma-2` and `google/gemma-4-*` are gated under the Gemma license on Hugging Face.
 1. Accept the Gemma license terms on Hugging Face for `google/embeddinggemma-2` (and `google/gemma-4-26B-A4B-it` if using Track 2).
 2. Authenticate locally once:
@@ -62,16 +70,13 @@ uv run context-scout hardware
    uv run hf auth login
    # Or export HF_TOKEN=hf_... in your shell (never commit tokens to .env or git)
    ```
+3. Set `SCOUT_EMBEDDING_MODEL_ID=google/embeddinggemma-2` and `SCOUT_EMBEDDING_DIMENSIONS=768` in `.env`.
 
-### Option B: Zero-Token Ungated Open-Weights Embedder (`BAAI/bge-m3`, 1024d)
-If you want to run Track 1 immediately **without creating a Hugging Face token**, edit `.env` after copying `.env.example`:
-
+### Option C: Alternative Ungated `BAAI/bge-m3` (`1024d`, MIT)
 ```dotenv
 SCOUT_EMBEDDING_MODEL_ID=BAAI/bge-m3
 SCOUT_EMBEDDING_DIMENSIONS=1024
 ```
-
-`BAAI/bge-m3` is pre-approved in `config/model_registry.yaml` (MIT license) and downloads without authentication.
 
 > **Air-Gapped Environments:** Pre-stage model snapshots into your Hugging Face cache directory (`HF_HOME`) on an internet-connected staging host, copy the cache volume into the air-gapped environment, and set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`. `LocalSemanticEmbedder` always tries `local_files_only=True` first.
 
@@ -94,14 +99,17 @@ docker compose ps postgres
 
 > **Note on Dual DB Roles:** `.env.example` configures `SCOUT_DB_ADMIN_URL` (used **only** by Alembic migrations and `seed-demo`) and `SCOUT_DB_APP_URL` (`scout_app_user`, strictly `NOSUPERUSER NOBYPASSRLS NOINHERIT` used by runtime API and worker pools).
 
-### Step 2: Run Migrations (`0001`–`0024`) and Seed All 4 Real Demo Corpora
+### Step 2: Run Migrations (`0001`–`0037`) and Seed All 4 Real Demo Corpora
 
 ```bash
-# Runs Alembic upgrade to head (0024_m5_scim_idx_conn_rls) and seeds 4 domains + CoW MR overlay
+# Runs Alembic upgrade to head (0037_v3_doc_documents_conc_idx) and seeds 4 domains + CoW MR overlay
 uv run context-scout seed-demo
+
+# Optional: load your own docs folder into V3 whole-doc hybrid retrieval (doc_documents_v3)
+uv run context-scout ingest-docs ./examples/sample_corpora/data_engineering --domain my_docs_v3
 ```
 
-What `seed-demo` indexes into PostgreSQL 17 under `23/23` `FORCE ROW LEVEL SECURITY`:
+What `seed-demo` indexes into PostgreSQL 17 under `30/30` `FORCE ROW LEVEL SECURITY`:
 1. **`code_architecture_scout`:** All `src/context_scout/**/*.py`, `deploy/terraform/**/*.tf`, `deploy/helm/context-scout/**/*.yaml`, plus a Copy-on-Write MR overlay (`mr/42`).
 2. **`enterprise_docs_scout`:** Tracked public repository Markdown docs (root + `docs/**/*.md`).
 3. **`data_engineering_scout`:** Sample data-engineering corpus (`examples/sample_corpora/data_engineering/` on clean clones).
